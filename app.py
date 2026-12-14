@@ -55,8 +55,13 @@ else:
     subj = c2.selectbox("اختر المادة:", ["التاريخ", "الجغرافيا", "التربية على المواطنة"])
     q = c3.text_input("بحث عن درس:", placeholder="اكتب اسم الدرس...")
     st.divider()
-    with open(files[lvl], "r", encoding="utf-8") as f:
-        lessons = json.load(f)
+    try:
+        with open(files[lvl], "r", encoding="utf-8") as f:
+            lessons = json.load(f)
+    except Exception:
+        lessons = []
+        st.warning(f"ملف البيانات {files[lvl]} غير مكتمل أو به خطأ تنسيق. يرجى إعادة لصق محتواه كاملاً.")
+
     res = [x for x in lessons if x["s"] == subj and (not q.strip() or q.strip() in x["t"])]
     st.subheader(f"دروس {subj} - {lvl} ({len(res)} درس)")
     for i, les in enumerate(res, 1):
