@@ -2,8 +2,25 @@ import json
 import base64
 import requests
 import streamlit as st
+import streamlit.components.v1 as components
 
-st.set_page_config(page_title="منصة تفاعلية لدروس الاجتماعيات", page_icon="📚", layout="wide")
+st.set_page_config(page_title="بوصلتي Boussalaty | منصة تفاعلية لدروس الاجتماعيات", page_icon="📚", layout="wide")
+
+# حقن كود التحقق من Google Search Console في رأس الصفحة (<head>)
+components.html(
+    """
+    <script>
+    const parentHead = window.parent.document.head;
+    if (!parentHead.querySelector('meta[name="google-site-verification"]')) {
+        const meta = window.parent.document.createElement('meta');
+        meta.name = "google-site-verification";
+        meta.content = "0mgu94FAaH73z";
+        parentHead.appendChild(meta);
+    }
+    </script>
+    """,
+    height=0,
+)
 
 st.markdown("""
 <style>
@@ -58,7 +75,7 @@ if "is_admin" not in st.session_state:
     st.session_state.is_admin = False
 
 if not st.session_state.logged_in:
-    st.title("📚 مرحباً بك في منصة بوصلتي للدروس")
+    st.title("📚 مرحباً بك في منصة بوصلتي (Boussalaty) للدروس")
     st.write("المرجو إدخال اسمك وبريدك الإلكتروني للوصول إلى الدروس:")
     with st.form("login_form"):
         name = st.text_input("الاسم الكامل")
@@ -258,7 +275,7 @@ if st.session_state.sel:
             if st.button("تصحيح الاختبار ✅"):
                 st.success(f"نتيجتك هي: {score} / {len(quiz)}")
 else:
-    st.title("📚 منصة تفاعلية لدروس الاجتماعيات")
+    st.title("📚 منصة بوصلتي (Boussalaty) لدروس الاجتماعيات")
     c1, c2, c3 = st.columns(3)
     lvl = c1.selectbox("اختر المستوى الدراسي:", list(files.keys()))
     subj = c2.selectbox("اختر المادة:", ["التاريخ", "الجغرافيا", "التربية على المواطنة"])
