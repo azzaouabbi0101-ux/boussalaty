@@ -12,7 +12,55 @@ st.markdown("""
 div.stButton > button { width: 100%; border-radius: 6px; font-weight: bold; }
 </style>
 """, unsafe_allow_html=True)
+# --- نظام تسجيل الدخول بالاسم والإيميل ---
+if "logged_in" not in st.session_state:
+    st.session_state.logged_in = False
+if "user_name" not in st.session_state:
+    st.session_state.user_name = ""
+if "user_email" not in st.session_state:
+    st.session_state.user_email = ""
+if "is_admin" not in st.session_state:
+    st.session_state.is_admin = False
 
+if not st.session_state.logged_in:
+    st.title("📚 مرحباً بك في منصة بوصلتي للدروس")
+    st.write("المرجو إدخال اسمك وبريدك الإلكتروني للوصول إلى الدروس:")
+    with st.form("login_form"):
+        name = st.text_input("الاسم الكامل")
+        email = st.text_input("البريد الإلكتروني (Email)")
+        submit = st.form_submit_button("دخول إلى المنصة")
+        if submit:
+            if name.strip() and "@" in email:
+                st.session_state.logged_in = True
+                st.session_state.user_name = name.strip()
+                st.session_state.user_email = email.strip()
+                st.rerun()
+            else:
+                st.error("المرجو إدخال اسم صحيح وبريد إلكتروني صحيح.")
+    st.stop()
+
+with st.sidebar:
+    st.success(f"مرحباً، **{st.session_state.user_name}**")
+    st.caption(st.session_state.user_email)
+    if st.button("تسجيل الخروج"):
+        st.session_state.logged_in = False
+        st.session_state.is_admin = False
+        st.rerun()
+    st.divider()
+    if not st.session_state.is_admin:
+        with st.expander("🔐 دخول المدير"):
+            admin_input = st.text_input("الكود السري", type="password")
+            if st.button("تفعيل وضع المدير"):
+                if admin_input == st.secrets["ADMIN_CODE"]:
+                    st.session_state.is_admin = True
+                    st.rerun()
+                else:
+                    st.error("الكود السري غير صحيح!")
+    else:
+        st.warning("وضع المدير مفعل ✅")
+        if st.button("إغلاق وضع المدير"):
+            st.session_state.is_admin = False
+            st.rerun()
 files = {"الأولى إعدادي": "d1.json", "الثانية إعدادي": "d2.json", "الثالثة إعدادي": "d3.json"}
 
 if "sel" not in st.session_state:
